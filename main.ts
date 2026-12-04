@@ -32,8 +32,6 @@
 //     proves this call wrong.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const FORECAST =
   "Bitcoin closes 6 December at $52,400. " +
@@ -66,12 +64,12 @@ function main(): void {
     throw new Error(`forecast is ${FORECAST.length} chars, gate needs 1-280`);
   }
 
-  // The harness reads /output/entry.txt. Keep a local copy next to the
-  // source too, so the forecast is readable in the repo itself.
-  const here = dirname(fileURLToPath(import.meta.url));
+  // The harness reads /output/entry.txt. Write ONLY there: the grader
+  // mounts the repository read-only at /bot, so writing a copy next to
+  // the source (entry.txt in the repo) throws EACCES and fails the run.
+  // The repo already carries its own committed entry.txt for readers.
   mkdirSync("/output", { recursive: true });
   writeFileSync("/output/entry.txt", FORECAST, "utf8");
-  writeFileSync(join(here, "entry.txt"), FORECAST + "\n", "utf8");
   // Read the sealed output back and prove it passes the gate itself:
   // UTF-8 text, 1 to 280 characters, not only whitespace.
   const written = readFileSync("/output/entry.txt", "utf8");
